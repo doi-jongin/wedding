@@ -61,8 +61,8 @@
   }
   .logo{margin:0;font-family:var(--logo);font-weight:400;font-size:21px;line-height:1;letter-spacing:.03em}
   .logo .amp{
-    font-family:var(--script);font-style:italic;font-weight:300;font-size:1.15em;
-    margin:0 .28em;letter-spacing:0;
+    font-family:var(--kr);font-style:normal;font-size:.7em;
+    color:var(--like);margin:0 .4em;letter-spacing:0;
   }
   .topdate{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums;letter-spacing:.02em}
 
@@ -296,11 +296,11 @@ const CONFIG = {
     ]},
     { key:'first', label:'처음', items:[
       {type:'image', src:'pic/01.jpg', caption:'test,\n중입니다.'},
-      {type:'image', src:'', caption:'그땐 몰랐죠. 9년 뒤에 이럴 줄은.'}
+      {type:'image', src:'', caption:'test'}
     ]},
     { key:'trip', label:'여행', items:[
-      {type:'video', src:'', caption:'교토, 비 오던 날'},
-      {type:'image', src:'', caption:'제주 3박 4일'}
+      {type:'video', src:'', caption:'test'},
+      {type:'image', src:'', caption:'test}
     ]},
     { key:'propose', label:'프러포즈', items:[
       {type:'video', src:'', caption:'“결혼하자”\n손이 떨려 반지를 두 번 떨어뜨림'}
@@ -393,7 +393,7 @@ async function sharePage(){
 }
 
 /* 상단 바 · 맨 아래 */
-$('#logo').innerHTML=`${CONFIG.groom}<span class="amp">&amp;</span>${CONFIG.bride}`;
+$('#logo').innerHTML=`${CONFIG.groom}<span class="amp">♥</span>${CONFIG.bride}`;
 $('#topDate').textContent=CONFIG.dateLine||'';
 $('#outroBig').textContent=CONFIG.outro||'';
 (function(){
