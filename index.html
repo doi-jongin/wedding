@@ -21,16 +21,19 @@
 
 <style>
   :root{
-    --bg:#FFFFFF;          /* 배경: 흰색 */
+    --bg:#FFFFFF;          /* 배경 */
+    --outer:#FAFAFA;       /* PC에서 볼 때 양옆 여백 */
     --ink:#262626;         /* 글자 */
     --sub:#737373;         /* 회색 보조 글자 */
     --line:#DBDBDB;        /* 구분선 */
     --hair:#EFEFEF;        /* 옅은 구분선 */
-    --sky:#6BBAF0;         /* 포인트 하늘색 (하트, 점) */
-    --sky-deep:#2B8AD0;    /* 하늘색 글자 (버튼) */
-    --sky-soft:#EAF5FD;    /* 하늘색 버튼 바탕 */
-    --ring:linear-gradient(45deg,#BDE7FB 0%,#7CC4F2 50%,#6AA6EC 100%);  /* 스토리 링 */
-    --ph:#EEF3F7;          /* 사진 자리 */
+    --ring:linear-gradient(45deg,#FFC83D 0%,#FF7A3C 28%,#F2356B 58%,#C936B0 82%,#7B4CE6 100%);  /* 스토리 링 */
+    --like:#F0364B;        /* 좋아요 하트 */
+    --accent:#2E90F0;      /* 사진 넘김 점 (켜진 것) */
+    --dot:#C7C7C7;         /* 사진 넘김 점 (꺼진 것) */
+    --btn:#EFEFEF;         /* 버튼 바탕 */
+    --btn-ink:#262626;     /* 버튼 글자 */
+    --ph:#EFEFEF;          /* 사진 자리 */
     --w:470px;
     --top:48px;
     --nav:50px;
@@ -41,7 +44,7 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
   body{
-    background:#F4F6F8;color:var(--ink);
+    background:var(--outer);color:var(--ink);
     font-family:var(--kr);font-size:14px;line-height:18px;-webkit-font-smoothing:antialiased;
   }
   button{font:inherit;color:inherit}
@@ -59,28 +62,28 @@
   .logo{margin:0;font-family:var(--logo);font-weight:400;font-size:21px;line-height:1;letter-spacing:.03em}
   .logo .amp{
     font-family:var(--script);font-style:italic;font-weight:300;font-size:1.15em;
-    color:var(--sky);margin:0 .28em;letter-spacing:0;
+    margin:0 .28em;letter-spacing:0;
   }
   .topdate{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums;letter-spacing:.02em}
 
   /* ---------- 스토리 ---------- */
   .stories{
-    display:flex;gap:12px;overflow-x:auto;padding:12px 12px 10px;scrollbar-width:none;
+    display:flex;gap:6px;overflow-x:auto;padding:12px 9px 10px;scrollbar-width:none;
     border-bottom:1px solid var(--hair);
   }
   .stories::-webkit-scrollbar{display:none}
-  .story{flex:0 0 auto;width:74px;border:0;background:none;padding:0;cursor:pointer}
-  .story .ring{width:74px;height:74px;border-radius:50%;padding:2.5px;background:var(--ring);transition:transform .14s ease}
+  .story{flex:0 0 auto;width:80px;border:0;background:none;padding:0;cursor:pointer}
+  .story .ring{width:74px;height:74px;margin:0 auto;border-radius:50%;padding:2.5px;background:var(--ring);transition:transform .14s ease}
   .story:active .ring{transform:scale(.95)}
   .story.seen .ring{background:var(--line)}
   .story .gap{width:100%;height:100%;border-radius:50%;background:var(--bg);padding:3px}
   .story .thumb{
     width:100%;height:100%;border-radius:50%;overflow:hidden;background:var(--ph);
-    display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500;color:#9DB4C6;
+    display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:500;color:var(--sub);
   }
   .story .thumb img{width:100%;height:100%;object-fit:cover;display:block}
   .story .slabel{
-    display:block;margin-top:5px;font-size:12px;line-height:16px;text-align:center;
+    display:block;margin-top:5px;font-size:12px;line-height:16px;text-align:center;letter-spacing:-.02em;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
   .story.seen .slabel{color:var(--sub)}
@@ -91,7 +94,7 @@
   .avatar{width:36px;height:36px;border-radius:50%;padding:2px;background:var(--ring);flex:0 0 auto}
   .avatar .in{
     width:100%;height:100%;border-radius:50%;border:2px solid var(--bg);overflow:hidden;
-    background:var(--sky-soft);display:flex;align-items:center;justify-content:center;
+    background:var(--ph);color:var(--like);display:flex;align-items:center;justify-content:center;
   }
   .avatar img{width:100%;height:100%;object-fit:cover;display:block}
   .phead .who{font-weight:600}
@@ -104,10 +107,10 @@
   .slide{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:4/5;overflow:hidden}
   .slide img,.slide video{width:100%;height:100%;object-fit:cover;display:block}
   .ph{
-    width:100%;height:100%;background:var(--ph);color:#8FA3B3;
+    width:100%;height:100%;background:var(--ph);color:var(--sub);
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;
   }
-  .slide:nth-child(even) .ph{background:#E4EDF4}
+  .slide:nth-child(even) .ph{filter:brightness(.96)}
   .ph b{font-weight:600;font-size:14px}
   .ph small{font-size:12px}
   .pcount{
@@ -124,11 +127,13 @@
   .acts .r{display:flex;justify-content:flex-end}
   .acts button{background:none;border:0;padding:8px;cursor:pointer;display:flex}
   .acts button:active{opacity:.5}
-  .acts .like.on svg{fill:var(--sky);stroke:var(--sky)}
+  .acts .deco{padding:8px;display:flex}
+  .acts .like.on svg{fill:var(--like);stroke:var(--like);animation:likepop .32s ease}
+  @keyframes likepop{0%{transform:scale(1)}40%{transform:scale(1.22)}70%{transform:scale(.94)}100%{transform:scale(1)}}
   .acts .save.on svg{fill:var(--ink)}
   .dots{display:flex;gap:4px}
-  .dots i{width:6px;height:6px;border-radius:50%;background:#C7C7C7;transition:background .2s}
-  .dots i.on{background:var(--sky)}
+  .dots i{width:6px;height:6px;border-radius:50%;background:var(--dot);transition:background .2s}
+  .dots i.on{background:var(--accent)}
   .likes{padding:0 14px;font-weight:600}
   .pcap{margin:0;padding:4px 14px 0;line-height:21px;white-space:pre-line}
   .pcap b{font-weight:600;margin-right:6px}
@@ -139,13 +144,14 @@
   .loc h2{margin:0;padding:20px 16px 12px;font-size:16px;line-height:20px;font-weight:700}
   .mapwrap{margin:0 16px;border-radius:12px;overflow:hidden;background:var(--ph);border:1px solid var(--hair)}
   .mapwrap iframe{width:100%;height:250px;border:0;display:block}
+  .mapwrap #nmap{width:100%;height:250px}
   .mapwrap img{width:100%;display:block}
   .venue{padding:14px 16px 0}
   .venue b{display:block;font-size:15px;line-height:20px;font-weight:600}
   .venue span{display:block;margin-top:2px;font-size:13px;color:var(--sub)}
   .btnrow{display:flex;gap:8px;padding:12px 16px 0}
   .btn{
-    flex:1;border:0;border-radius:8px;background:var(--sky-soft);color:var(--sky-deep);
+    flex:1;border:0;border-radius:8px;background:var(--btn);color:var(--btn-ink);
     font-size:13.5px;font-weight:600;line-height:18px;padding:8px 6px;cursor:pointer;
   }
   .btn:active{opacity:.6}
@@ -156,7 +162,7 @@
 
   /* ---------- 맨 아래 ---------- */
   .outro{padding:52px 16px 48px;text-align:center}
-  .outro .big{font-family:var(--script);font-style:italic;font-weight:300;font-size:30px;line-height:1.2;letter-spacing:.02em;color:#58AEE6}
+  .outro .big{font-family:var(--script);font-style:italic;font-weight:300;font-size:30px;line-height:1.2;letter-spacing:.02em;color:var(--ink)}
   .outro .dday{margin-top:10px;font-size:12px;color:var(--sub)}
 
   /* ---------- 하단 버튼 ---------- */
@@ -174,6 +180,11 @@
   .vstage{position:relative;flex:1;max-width:var(--w);width:100%;margin:0 auto;overflow:hidden;display:flex;align-items:center;justify-content:center}
   .vstage img.m,.vstage video.m{width:100%;height:100%;object-fit:contain;display:block}
   .vstage .ph{position:absolute;inset:0;background:#1F2429;color:#9AA7B2}
+  .vstage.loading::after{
+    content:'';position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;z-index:3;
+    border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
   .vbars{position:absolute;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;display:flex;gap:3px;z-index:5}
   .vbars .vbar{flex:1;height:2px;border-radius:2px;background:rgba(255,255,255,.4);overflow:hidden}
   .vbars .vbar b{display:block;height:100%;width:0;background:#fff}
@@ -200,11 +211,11 @@
 
   .toast{
     position:fixed;left:50%;bottom:72px;transform:translateX(-50%) translateY(8px);
-    background:var(--ink);color:#fff;font-size:13px;
+    background:var(--ink);color:var(--bg);font-size:13px;
     padding:10px 18px;border-radius:999px;opacity:0;transition:.22s;z-index:200;pointer-events:none;
   }
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-  button:focus-visible{outline:2px solid var(--sky-deep);outline-offset:2px}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
 </style>
 </head>
@@ -226,7 +237,6 @@
     <div class="venue" id="venueBox"></div>
     <div class="btnrow" id="mapLinks"></div>
     <div class="info" id="mapInfo"></div>
-    <div class="btnrow" id="telLinks"></div>
   </section>
 
   <footer class="outro">
@@ -275,11 +285,15 @@ const CONFIG = {
   dateLine:'2027. 04. 18',                  // 맨 위 오른쪽 날짜
   weddingAt:'2027-04-18T14:00:00+09:00',    // 실제 예식 일시 (남은 날짜 자동 계산)
   author:'종인 · 도이',                       // 게시글에 표시될 이름 (인스타 아이디 자리)
-  avatar:'',                                // 프로필 사진. 예) 'media/profile.jpg' (비우면 하늘색 하트)
+  avatar:'',                                // 프로필 사진. 예) 'media/profile.jpg' (비우면 하트 아이콘)
   outro:'see you there',                    // 맨 아래 문구
 
   /* ── 2. 스토리 (위쪽 동그라미) ─────────────────── */
   stories:[
+    { key:'notice', label:'🙏안내사항🙏', items:[
+      {type:'image', src:'', caption:'청첩장 또는 모바일 청첩장을\n지참하셔야 입장하실 수 있습니다.'},
+      {type:'image', src:'', caption:'화환은 정중히 사양합니다.'}
+    ]},
     { key:'first', label:'처음', items:[
       {type:'image', src:'pic/01.jpg', caption:'test,\n중입니다.'},
       {type:'image', src:'', caption:'그땐 몰랐죠. 9년 뒤에 이럴 줄은.'}
@@ -305,7 +319,7 @@ const CONFIG = {
       likes:417,                              // 좋아요 숫자
       media:[{type:'image',src:'pic/02.jpg'},{type:'image',src:''},{type:'image',src:''}],
       caption:'서로가 익숙해질 만큼의 시간을 지나, 이제 같은 이름으로 살아가려 합니다.\n오셔서 축복해 주시면 더없이 감사하겠습니다.',
-      time:'2027년 4월 17일 토요일 오후 1시'      // 맨 아래 회색 글씨 (날짜 자리)
+      time:'2027년 4월 18일 일요일 오후 2시'      // 맨 아래 회색 글씨 (날짜 자리)
     },
     {
       id:'p2',
@@ -322,6 +336,7 @@ const CONFIG = {
   address:'서울 용산구 소월로 375',
   mapLat:37.5446138,
   mapLng:127.0005036,
+  naverKeyId:'',                  // 네이버 지도 키(Client ID). 넣으면 네이버 지도, 비우면 구글 지도
   mapImage:'',                    // 지도 대신 약도 이미지를 쓰려면 'media/map.jpg'
   mapLinks:[
     {label:'네이버 지도', url:'https://map.naver.com/p/search/남산예술원'},
@@ -329,13 +344,9 @@ const CONFIG = {
     {label:'주소 복사',  act:'copyAddr'}
   ],
   info:[
-    ['일시','2027년 4월 17일 토요일 오후 1시'],
+    ['일시','2027년 4월 18일 일요일 오후 2시'],
     ['지하철','4호선 회현역 또는 명동역에서 택시 10분'],   // ← 예시 문구. 예식장 안내대로 바꿔주세요
     ['주차','예식장 주차장 이용 · 2시간 무료']            // ← 예시 문구
-  ],
-  phones:[
-    {label:'신랑에게 전화', tel:'010-0000-0000'},
-    {label:'신부에게 전화', tel:'010-0000-0000'}
   ]
 };
 
@@ -352,17 +363,17 @@ const svg=(d,size=24)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24
 function avatarHTML(){
   return CONFIG.avatar
     ? `<img src="${CONFIG.avatar}" alt="">`
-    : `<svg width="15" height="15" viewBox="0 0 24 24" fill="#6BBAF0">${ICON.heart}</svg>`;
+    : `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">${ICON.heart}</svg>`;
 }
 function placeholderHTML(type,i){
   const word = type==='video' ? '영상' : '사진';
   const num  = (type!=='video' && i!=null) ? ' '+(i+1) : '';
   return `<div class="ph"><b>${word}${num}</b><small>${word} 경로를 넣어주세요</small></div>`;
 }
-function mediaHTML(item,i){
+function mediaHTML(item,i,first){
   if(!item.src) return placeholderHTML(item.type,i);
-  if(item.type==='video') return `<video src="${item.src}" muted playsinline loop autoplay preload="metadata"></video>`;
-  return `<img src="${item.src}" alt="" loading="lazy">`;
+  if(item.type==='video') return `<video src="${item.src}"${item.poster?` poster="${item.poster}"`:''} muted playsinline loop preload="none"></video>`;
+  return `<img src="${item.src}" alt="" decoding="async" ${first?'fetchpriority="high"':'loading="lazy"'}>`;
 }
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1600);}
 function copy(text,msg){
@@ -395,8 +406,9 @@ $('#outroBig').textContent=CONFIG.outro||'';
 /* 스토리 동그라미 */
 const storiesEl=$('#stories');
 CONFIG.stories.forEach((s,i)=>{
-  const cover=s.items[0];
-  const thumb=(cover.src&&cover.type==='image') ? `<img src="${cover.src}" alt="">` : s.label[0];
+  const first=s.items[0];
+  const coverSrc=s.cover || (first.type==='image' ? first.src : '');
+  const thumb=coverSrc ? `<img src="${coverSrc}" alt="" decoding="async">` : Array.from(s.label)[0];
   const btn=document.createElement('button');
   btn.type='button';btn.className='story';
   btn.innerHTML=`<div class="ring"><div class="gap"><div class="thumb">${thumb}</div></div></div><span class="slabel">${s.label}</span>`;
@@ -404,10 +416,20 @@ CONFIG.stories.forEach((s,i)=>{
   storiesEl.appendChild(btn);
 });
 
+/* 스토리 이름이 길면 글자를 조금 줄여서 잘리지 않게 */
+function fitLabels(){
+  document.querySelectorAll('.story .slabel').forEach(el=>{
+    el.style.fontSize='';
+    let size=12;
+    while(el.scrollWidth>el.clientWidth && size>9.5){ size-=0.5; el.style.fontSize=size+'px'; }
+  });
+}
+fitLabels();
+document.fonts?.ready.then(fitLabels);
+
 /* 게시글 */
-const hasPhones=(CONFIG.phones||[]).length>0;
 const feed=$('#feed');
-CONFIG.posts.forEach(p=>{
+CONFIG.posts.forEach((p,pi)=>{
   const el=document.createElement('article');
   el.className='post'; el.id='post-'+p.id;
   const n=p.media.length, many=n>1, hasLikes=typeof p.likes==='number';
@@ -421,14 +443,14 @@ CONFIG.posts.forEach(p=>{
       <button class="more" type="button" aria-label="링크 복사"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></svg></button>
     </div>
     <div class="carousel">
-      <div class="track">${p.media.map((m,i)=>`<div class="slide">${mediaHTML(m,i)}</div>`).join('')}</div>
+      <div class="track">${p.media.map((m,i)=>`<div class="slide">${mediaHTML(m,i,pi===0&&i===0)}</div>`).join('')}</div>
       ${many?`<div class="pcount"><span class="cur">1</span>/${n}</div>`:''}
       <div class="heartpop"><svg width="84" height="84" viewBox="0 0 24 24" fill="#fff">${ICON.heart}</svg></div>
     </div>
     <div class="acts">
       <div class="l">
         <button class="like" type="button" aria-label="좋아요">${svg(ICON.heart)}</button>
-        ${hasPhones?`<button class="talk" type="button" aria-label="연락하기">${svg(ICON.talk)}</button>`:''}
+        <span class="deco" aria-hidden="true">${svg(ICON.talk)}</span>
         <button class="send" type="button" aria-label="공유">${svg(ICON.send)}</button>
       </div>
       <div class="dots">${many?p.media.map((_,i)=>`<i class="${i===0?'on':''}"></i>`).join(''):''}</div>
@@ -472,27 +494,60 @@ CONFIG.posts.forEach(p=>{
   saveBtn.addEventListener('click',()=>saveBtn.classList.toggle('on'));
   el.querySelector('.send').addEventListener('click',sharePage);
   el.querySelector('.more').addEventListener('click',()=>copy(location.href,'링크를 복사했습니다'));
-  el.querySelector('.talk')?.addEventListener('click',()=>$('#telLinks').scrollIntoView({behavior:'smooth',block:'center'}));
 });
 
-/* 오시는 길 */
-$('#mapwrap').innerHTML = CONFIG.mapImage
-  ? `<img src="${CONFIG.mapImage}" alt="약도">`
-  : `<iframe src="https://www.google.com/maps?q=${CONFIG.mapLat},${CONFIG.mapLng}&hl=ko&z=16&output=embed" loading="lazy" title="지도"></iframe>`;
+/* 게시글 영상: 화면에 보일 때만 불러와서 재생 (첫 화면을 가볍게) */
+const videoWatch=new IntersectionObserver(es=>{
+  es.forEach(e=>{
+    if(e.isIntersecting && e.intersectionRatio>=0.5) e.target.play().catch(()=>{});
+    else e.target.pause();
+  });
+},{threshold:[0,0.5]});
+document.querySelectorAll('.slide video').forEach(v=>videoWatch.observe(v));
+
+/* 오시는 길: 약도 이미지 > 네이버 지도(키가 있을 때) > 구글 지도 순서로 표시 */
+(function(){
+  const box=$('#mapwrap');
+  const googleMap=()=>{
+    box.innerHTML=`<iframe src="https://www.google.com/maps?q=${CONFIG.mapLat},${CONFIG.mapLng}&hl=ko&z=16&output=embed" loading="lazy" title="지도"></iframe>`;
+  };
+  if(CONFIG.mapImage){ box.innerHTML=`<img src="${CONFIG.mapImage}" alt="약도" loading="lazy">`; return; }
+  if(!CONFIG.naverKeyId){ googleMap(); return; }
+
+  box.innerHTML='<div id="nmap"></div>';
+  let failed=false;
+  const fail=()=>{ if(failed) return; failed=true; googleMap(); };   // 네이버 지도가 안 뜨면 구글 지도로 대신 표시
+  window.navermap_authFailure=fail;                                  // 키가 틀렸거나 사이트 주소 등록이 안 된 경우
+  const sc=document.createElement('script');
+  sc.src='https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId='+encodeURIComponent(CONFIG.naverKeyId);
+  sc.async=true;
+  sc.onerror=fail;
+  sc.onload=()=>{
+    if(failed) return;
+    try{
+      const pos=new naver.maps.LatLng(CONFIG.mapLat,CONFIG.mapLng);
+      const map=new naver.maps.Map('nmap',{
+        center:pos, zoom:16,
+        draggable:false, pinchZoom:false, scrollWheel:false, keyboardShortcuts:false,
+        disableDoubleTapZoom:true, disableDoubleClickZoom:true, disableTwoFingerTapZoom:true,
+        zoomControl:true, zoomControlOptions:{position:naver.maps.Position.TOP_RIGHT}
+      });
+      new naver.maps.Marker({position:pos,map:map});
+    }catch(e){ fail(); }
+  };
+  document.head.appendChild(sc);
+})();
 $('#venueBox').innerHTML = `<b>${CONFIG.venue}</b><span>${CONFIG.address}</span>`;
 $('#mapLinks').innerHTML = (CONFIG.mapLinks||[]).map(b=>
   `<button class="btn" type="button" data-act="${b.act||'link'}" data-url="${b.url||''}">${b.label}</button>`).join('');
 $('#mapInfo').innerHTML = (CONFIG.info||[]).map(([k,v])=>
   `<div class="row"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('');
-$('#telLinks').innerHTML = (CONFIG.phones||[]).map(p=>
-  `<button class="btn" type="button" data-act="tel" data-url="${p.tel}">${p.label}</button>`).join('');
-['#mapLinks','#mapInfo','#telLinks'].forEach(s=>{ if(!$(s).children.length) $(s).hidden=true; });
+['#mapLinks','#mapInfo'].forEach(s=>{ if(!$(s).children.length) $(s).hidden=true; });
 
 document.querySelectorAll('.btn').forEach(b=>b.addEventListener('click',()=>{
   const {act,url}=b.dataset;
   if(act==='link') window.open(url,'_blank','noopener');
   else if(act==='copyAddr') copy(CONFIG.address,'주소를 복사했습니다');
-  else if(act==='tel') location.href='tel:'+url.replace(/[^0-9+]/g,'');
 }));
 
 /* 하단 버튼: 누르면 이동, 보고 있는 구역은 진하게 */
@@ -518,18 +573,20 @@ spy();
 /* ══════════════ 스토리 전체화면 ══════════════ */
 const IMG_MS=5000;
 const viewer=$('#viewer'), stage=$('#vstage'), barsEl=$('#vbars');
-let sIdx=0,iIdx=0,raf=null,elapsed=0,startTs=0,paused=false,videoEl=null,muted=true;
+let sIdx=0,iIdx=0,raf=null,elapsed=0,startTs=0,paused=false,videoEl=null,muted=true,loading=false,loadTok=0;
 $('#vAv').innerHTML=avatarHTML();
 renderMuteIcon();
 
 function openStory(s,i){ sIdx=s; iIdx=i||0; viewer.classList.add('on'); document.body.style.overflow='hidden'; renderItem(); }
-function closeStory(){ stopTimer(); clearMedia(); viewer.classList.remove('on'); document.body.style.overflow=''; }
+function closeStory(){ loadTok++; loading=false; stage.classList.remove('loading'); stopTimer(); clearMedia(); viewer.classList.remove('on'); document.body.style.overflow=''; }
 function clearMedia(){ stage.querySelectorAll('.m').forEach(n=>n.remove()); videoEl=null; }
 function renderBars(n){ barsEl.innerHTML=Array.from({length:n},(_,k)=>`<div class="vbar"><b style="width:${k<iIdx?'100%':'0'}"></b></div>`).join(''); }
 function setBar(p){ const b=barsEl.children[iIdx]?.firstElementChild; if(b) b.style.width=Math.min(100,Math.max(0,p*100))+'%'; }
 
 function renderItem(){
   stopTimer(); clearMedia();
+  const tok=++loadTok;
+  loading=false; stage.classList.remove('loading');
   const story=CONFIG.stories[sIdx], item=story.items[iIdx];
   storiesEl.children[sIdx]?.classList.add('seen');
   $('#vTitle').textContent=story.label;
@@ -543,16 +600,37 @@ function renderItem(){
     wrap.innerHTML=placeholderHTML(item.type,null);
     node=wrap.firstElementChild; node.classList.add('m');
   } else if(item.type==='video'){
-    node=document.createElement('video'); node.className='m'; node.src=item.src;
+    node=document.createElement('video'); node.className='m';
     node.playsInline=true; node.muted=muted; node.autoplay=true; node.preload='auto';
-    videoEl=node; node.addEventListener('ended',next);
+    if(item.poster) node.poster=item.poster;
+    stage.classList.add('loading');
+    const shown=()=>{ if(tok===loadTok) stage.classList.remove('loading'); };
+    node.addEventListener('playing',shown,{once:true});
+    node.addEventListener('error',shown,{once:true});
+    node.addEventListener('ended',next);
+    node.src=item.src;
+    videoEl=node;
   } else {
-    node=document.createElement('img'); node.className='m'; node.src=item.src; node.alt='';
+    /* 사진이 다 뜬 다음에 5초를 세기 시작 (느린 통신에서 사진을 못 보고 넘어가지 않게) */
+    node=document.createElement('img'); node.className='m'; node.alt=''; node.decoding='async';
+    loading=true; stage.classList.add('loading');
+    const ready=()=>{
+      if(tok!==loadTok) return;
+      loading=false; stage.classList.remove('loading');
+      startTimer();
+      if(held||document.hidden) pause();
+    };
+    node.onload=ready; node.onerror=ready;
+    node.src=item.src;
   }
   stage.insertBefore(node,barsEl);
   $('#vMute').style.display=videoEl?'flex':'none';
   if(videoEl) videoEl.play().catch(()=>{});
-  startTimer();
+  if(!loading) startTimer();
+
+  /* 다음 사진을 미리 받아 두기 */
+  const nx=story.items[iIdx+1] || CONFIG.stories[sIdx+1]?.items[0];
+  if(nx && nx.src && nx.type==='image'){ const im=new Image(); im.src=nx.src; }
 }
 function loop(ts){
   if(paused) return;
@@ -570,7 +648,7 @@ function loop(ts){
 function startTimer(){ paused=false; elapsed=0; startTs=0; raf=requestAnimationFrame(loop); }
 function stopTimer(){ if(raf) cancelAnimationFrame(raf); raf=null; }
 function pause(){ if(paused)return; paused=true; if(!videoEl&&startTs) elapsed+=performance.now()-startTs; startTs=0; stopTimer(); videoEl?.pause(); }
-function resume(){ if(!paused)return; paused=false; videoEl?.play().catch(()=>{}); raf=requestAnimationFrame(loop); }
+function resume(){ if(!paused)return; paused=false; if(loading)return; videoEl?.play().catch(()=>{}); raf=requestAnimationFrame(loop); }
 function next(){
   const story=CONFIG.stories[sIdx]; setBar(1);
   if(iIdx<story.items.length-1){ iIdx++; renderItem(); }
