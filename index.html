@@ -144,7 +144,7 @@
   .loc h2{margin:0;padding:20px 16px 12px;font-size:16px;line-height:20px;font-weight:700}
   .mapwrap{margin:0 16px;border-radius:12px;overflow:hidden;background:var(--ph);border:1px solid var(--hair)}
   .mapwrap iframe{width:100%;height:250px;border:0;display:block}
-  .mapwrap #nmap{width:100%;height:250px}
+  .mapwrap #nmap,.mapwrap #kmap{width:100%;height:250px}
   .mapwrap img{width:100%;display:block}
   .venue{padding:14px 16px 0}
   .venue b{display:block;font-size:15px;line-height:20px;font-weight:600}
@@ -336,7 +336,8 @@ const CONFIG = {
   address:'서울 용산구 소월로 375',
   mapLat:37.5446138,
   mapLng:127.0005036,
-  naverKeyId:'',                  // 네이버 지도 키(Client ID). 넣으면 네이버 지도, 비우면 구글 지도
+  kakaoKey:'94bd2f270000520ca620b4290c043163',                    // 카카오 지도 JavaScript 키. 따옴표 사이에 붙여넣으면 카카오 지도가 나옵니다
+  naverKeyId:'',                  // 네이버 지도 키(Client ID). 카카오 키가 비어 있을 때만 쓰입니다
   mapImage:'',                    // 지도 대신 약도 이미지를 쓰려면 'media/map.jpg'
   mapLinks:[
     {label:'네이버 지도', url:'https://map.naver.com/p/search/남산예술원'},
@@ -505,13 +506,42 @@ const videoWatch=new IntersectionObserver(es=>{
 },{threshold:[0,0.5]});
 document.querySelectorAll('.slide video').forEach(v=>videoWatch.observe(v));
 
-/* 오시는 길: 약도 이미지 > 네이버 지도(키가 있을 때) > 구글 지도 순서로 표시 */
+/* 오시는 길: 약도 이미지 > 카카오 지도(키가 있을 때) > 네이버 지도(키가 있을 때) > 구글 지도 순서로 표시 */
 (function(){
   const box=$('#mapwrap');
   const googleMap=()=>{
     box.innerHTML=`<iframe src="https://www.google.com/maps?q=${CONFIG.mapLat},${CONFIG.mapLng}&hl=ko&z=16&output=embed" loading="lazy" title="지도"></iframe>`;
   };
   if(CONFIG.mapImage){ box.innerHTML=`<img src="${CONFIG.mapImage}" alt="약도" loading="lazy">`; return; }
+  if(CONFIG.kakaoKey){
+    box.innerHTML='<div id="kmap"></div>';
+    let shown=false, gaveUp=false;
+    const giveUp=()=>{ if(shown||gaveUp) return; gaveUp=true; googleMap(); };   // 카카오 지도가 안 뜨면 구글 지도로 대신 표시
+    const ks=document.createElement('script');
+    ks.src='https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&appkey='+encodeURIComponent(CONFIG.kakaoKey);
+    ks.async=true;
+    ks.onerror=giveUp;                                  // 키가 틀렸거나, 도메인 등록·카카오맵 ON이 안 된 경우
+    ks.onload=()=>{
+      try{
+        kakao.maps.load(()=>{
+          if(gaveUp) return;
+          try{
+            const pos=new kakao.maps.LatLng(CONFIG.mapLat,CONFIG.mapLng);
+            const map=new kakao.maps.Map(document.getElementById('kmap'),{
+              center:pos, level:4, draggable:false, scrollwheel:false, disableDoubleClickZoom:true
+            });
+            map.setZoomable(false);                     // 손가락으로 끌거나 벌려도 지도가 움직이지 않게 (페이지 스크롤이 걸리지 않도록)
+            new kakao.maps.Marker({position:pos}).setMap(map);
+            map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
+            shown=true;
+          }catch(e){ giveUp(); }
+        });
+      }catch(e){ giveUp(); }
+    };
+    document.head.appendChild(ks);
+    setTimeout(giveUp,7000);                            // 7초 안에 안 뜨면 구글 지도로
+    return;
+  }
   if(!CONFIG.naverKeyId){ googleMap(); return; }
 
   box.innerHTML='<div id="nmap"></div>';
