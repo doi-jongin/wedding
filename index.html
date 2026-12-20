@@ -1083,6 +1083,19 @@ document.addEventListener('visibilitychange',()=>{
   if(!viewer.classList.contains('on'))return;
   document.hidden?pause():resume();
 });
+/* 휴대폰 뒤로 가기: 스토리·계좌 창·댓글 창이 열려 있으면 그 창만 닫고 청첩장 화면으로 돌아오기 */
+function backToClose(el,isOpen,close){
+  let pushed=false;
+  new MutationObserver(()=>{
+    const on=isOpen();
+    if(on && !pushed){ history.pushState({layer:1},''); pushed=true; }   // 창이 열리면 '뒤로 가기' 한 칸을 만들어 둠
+    else if(!on && pushed){ pushed=false; history.back(); }             // X나 바깥을 눌러 닫으면 그 칸을 지움
+  }).observe(el,{attributes:true,attributeFilter:['class','hidden']});
+  window.addEventListener('popstate',()=>{ if(pushed && isOpen()){ pushed=false; close(); } });   // 뒤로 가기 → 창만 닫기
+}
+backToClose(viewer,()=>viewer.classList.contains('on'),closeStory);
+backToClose(accPop,()=>!accPop.hidden,closeAccount);
+if(typeof cSheet!=='undefined') backToClose(cSheet,()=>!cSheet.hidden,closeComments);
 </script>
 </body>
 </html>
