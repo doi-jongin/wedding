@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
-<meta name="theme-color" content="#FFFDF5">
+<meta name="theme-color" content="#ffffff">
 
 <!-- ▼ 카카오톡/문자로 공유될 때 보이는 정보 -->
 <title>종인 도이 — 2027.04.18</title>
@@ -23,7 +23,7 @@
 
 <style>
   :root{
-    --bg:#FFFDF5;          /* 배경 */
+    --bg:#FFFFFF;          /* 배경 */
     --outer:#F1E9DC;       /* PC에서 볼 때 양옆 여백 */
     --ink:#3A2E25;         /* 글자 */
     --sub:#7D6B5A;         /* 회색 보조 글자 */
@@ -343,7 +343,7 @@ const CONFIG = {
     { key:'notice', label:'🙏안내사항🙏', duration:30, items:[
       {type:'text', lines:[
         '🐯 화환은 정중히 사양합니다. 마음만 감사히 받겠습니다.',
-        '🐯 셔틀버스는 한강진역 1번 출구 앞에서 탑승이 가능합니다.',
+        '🐯 셔틀버스는 6호선 한강진역 1번 출구 앞에서 탑승이 가능합니다.',
         '🐯 청첩장 혹은 모바일 청첩장을 지참하셔야 입장이 가능합니다.'
       ]}
     ]},
@@ -379,18 +379,18 @@ const CONFIG = {
     {
       id:'p1',
       loc:'남산예술원',                         // 이름 아래 작은 글씨 (위치 자리)
-      likes:417,                              // 좋아요 숫자
+      likes:418,                              // 좋아요 숫자
       media:[{type:'image',src:'post1/post1_1.jpg'},{type:'image',src:'post1/post1_2.jpg'},{type:'image',src:'post1/post1_3.jpg'},{type:'image',src:'post1/post1_4.jpg'}],
-      caption:'서로가 익숙해질 만큼의 시간을 지나, 이제 같은 이름으로 살아가려 합니다.\n오셔서 축복해 주시면 더없이 감사하겠습니다.',
+      caption:'2024년 9월 신선한 가을날 처음 만나, 수많은 소소한 행복과 계절을 함께하며 2027년 4월 새로운 시작을 맞이합니다.',
       time:'2027년 4월 18일 일요일 오후 2시'      // 맨 아래 회색 글씨 (날짜 자리)
     },
     {
       id:'p2',
       loc:'웨딩 촬영',
-      likes:214,
+      likes:925,
       media:[{type:'image',src:'post2/post2_1.jpg'},{type:'image',src:'post2/post2_2.jpg'},{type:'image',src:'post2/post2_3.jpg'},{type:'image',src:'post2/post2_4.jpg'},{type:'image',src:'post2/post2_5.jpg'}],
-      caption:'test.',
-      time:'2026년 가을'
+      caption:'서로가 익숙해질 만큼의 시간을 지나, 이제 같은 이름으로 살아가려 합니다.오셔서 축복해 주시면 더없이 감사하겠습니다.',
+      time:'2027년 4월 18일 일요일 오후 2시'
     }
   ],
 
@@ -505,7 +505,7 @@ $('#outroBig').textContent=CONFIG.outro||'';
   const t=new Date(CONFIG.weddingAt), n=new Date();
   const day=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
   const d=Math.round((day(t)-day(n))/86400000);
-  $('#outroDday').textContent = d>0 ? `결혼식까지 ${d}일` : (d===0 ? '오늘 결혼합니다' : '결혼했습니다');
+  $('#outroDday').textContent = d>0 ? `D-${d}` : (d===0 ? '오늘 결혼합니다' : '결혼했습니다');
 })();
 
 /* 스토리 동그라미 */
