@@ -413,9 +413,16 @@ const CONFIG = {
 
   /* ── 5. 마음 전하기 (계좌번호) ─────────────────────── */
   // 버튼을 누르면 작은 창에 계좌번호가 뜨고, 계좌번호를 누르면 숫자만 복사됩니다
+  // color: 버튼 바탕색    list: 창에 나오는 계좌 (적은 순서대로 위에서부터)
   accounts:[
-    {label:'신랑에게 마음 전하기', name:'신랑 종인', bank:'우리은행', number:'1002-750-548065'},
-    {label:'신부에게 마음 전하기', name:'신부 도이', bank:'', number:''}   // ← 신부 계좌를 넣어주세요. 예) bank:'국민은행', number:'000-000-000000'
+    {label:'신랑에게 마음 전하기', color:'#E6F2FC', list:[
+      {name:'신랑 종인', bank:'우리은행', number:'1002-750-548065'}
+    ]},
+    {label:'신부에게 마음 전하기', color:'#FCE9EF', list:[
+      {name:'신부 도이',        bank:'', number:''},   // ← 계좌를 넣어주세요. 예) bank:'국민은행', number:'000-000-000000'
+      {name:'신부 아버지 동환', bank:'', number:''},
+      {name:'신부 어머니 재임', bank:'', number:''}
+    ]}
   ]
 };
 
@@ -698,7 +705,7 @@ $('#mapLinks').innerHTML = (CONFIG.mapLinks||[]).map(b=>
 $('#mapInfo').innerHTML = (CONFIG.info||[]).map(([k,v])=>
   `<div class="row"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('');
 $('#accLinks').innerHTML = (CONFIG.accounts||[]).map((a,i)=>
-  `<button class="btn" type="button" data-act="account" data-i="${i}">${a.label}</button>`).join('');
+  `<button class="btn" type="button" data-act="account" data-i="${i}"${a.color?` style="background:${escAttr(a.color)}"`:''}>${a.label}</button>`).join('');
 ['#mapLinks','#mapInfo','#accLinks'].forEach(s=>{ if(!$(s).children.length) $(s).hidden=true; });
 
 document.querySelectorAll('.btn').forEach(b=>b.addEventListener('click',()=>{
@@ -713,12 +720,15 @@ const accPop=$('#accPop'), accCard=$('#accCard');
 let accNow=null, accFrom=null;
 function openAccount(i,from){
   const a=(CONFIG.accounts||[])[i]; if(!a) return;
-  accNow=a; accFrom=from||null;
+  const list=a.list || [a];                       // 예전처럼 계좌를 하나만 적어도 그대로 동작
+  accNow=list; accFrom=from||null;
   $('#accTitle').textContent=a.label;
-  const who=a.name?`<span class="acct-who">${a.name}</span>`:'';
-  $('#accBody').innerHTML = a.number
-    ? `<button class="acct" type="button"><span class="acct-info">${who}<span class="acct-num">${a.bank?a.bank+' ':''}${a.number}</span></span><span class="acct-copy">복사</span></button>`
-    : `<div class="acct-empty">${who}계좌번호를 넣어주세요</div>`;
+  $('#accBody').innerHTML = list.map((x,n)=>{
+    const who=x.name?`<span class="acct-who">${x.name}</span>`:'';
+    return x.number
+      ? `<button class="acct" type="button" data-n="${n}"><span class="acct-info">${who}<span class="acct-num">${x.bank?x.bank+' ':''}${x.number}</span></span><span class="acct-copy">복사</span></button>`
+      : `<div class="acct-empty">${who}계좌번호를 넣어주세요</div>`;
+  }).join('');
   accPop.hidden=false;
   document.body.style.overflow='hidden';
   accCard.focus({preventScroll:true});
@@ -730,8 +740,9 @@ function closeAccount(){
   accFrom?.focus({preventScroll:true});
 }
 $('#accBody').addEventListener('click',e=>{
-  if(!e.target.closest('.acct') || !accNow) return;
-  copy(String(accNow.number).replace(/[^0-9]/g,''),'계좌번호를 복사했습니다');   // 은행 앱에 바로 붙여넣을 수 있게 숫자만 복사
+  const row=e.target.closest('.acct'), x=row && accNow && accNow[+row.dataset.n];
+  if(!x) return;
+  copy(String(x.number).replace(/[^0-9]/g,''),'계좌번호를 복사했습니다');   // 은행 앱에 바로 붙여넣을 수 있게 숫자만 복사
 });
 $('#accClose').addEventListener('click',closeAccount);
 accPop.addEventListener('click',e=>{ if(e.target===accPop) closeAccount(); });   // 바깥 어두운 곳을 누르면 닫기
