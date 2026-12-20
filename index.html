@@ -47,7 +47,7 @@
   html,body{margin:0;padding:0}
   body{
     background:var(--outer);color:var(--ink);
-    font-family:var(--kr);font-size:14px;line-height:18px;-webkit-font-smoothing:antialiased;
+    font-family:var(--kr);font-size:14px;line-height:18px;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word;
   }
   button{font:inherit;color:inherit}
   #app{
@@ -255,7 +255,7 @@
   /* ---------- 댓글 (게시글 아래 · 댓글 창) ---------- */
   .pcmts{padding:0 14px}
   .pcmts .allc{display:block;margin-top:6px;padding:0;border:0;background:none;color:var(--sub);font-size:14px;line-height:20px;text-align:left;cursor:pointer}
-  .pcmts .c1{margin:2px 0 0;line-height:20px;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+  .pcmts .c1{margin:2px 0 0;line-height:20px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
   .pcmts .c1 b{font-weight:600;margin-right:6px}
   .csheet{position:fixed;inset:0;z-index:95;display:flex;align-items:flex-end;justify-content:center;padding-bottom:var(--kb,0px)}
   .csheet[hidden]{display:none}
@@ -278,7 +278,7 @@
   .cmeta{display:flex;align-items:baseline;gap:8px;font-size:13px;line-height:18px}
   .cmeta b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .cmeta span{flex:0 0 auto;font-size:12px;color:var(--sub)}
-  .ctext{margin:2px 0 0;line-height:20px;white-space:pre-line;word-break:break-word}
+  .ctext{margin:2px 0 0;line-height:20px;white-space:pre-line}
   .cempty{padding:40px 24px;text-align:center;color:var(--sub);line-height:22px}
   .cform{flex:0 0 auto;display:flex;align-items:flex-end;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--hair);background:var(--bg)}
   .cform input,.cform textarea{font:inherit;font-size:16px;line-height:20px;color:var(--ink);background:var(--hair);border:0;border-radius:18px;padding:8px 12px;outline:none;-webkit-appearance:none;appearance:none}
