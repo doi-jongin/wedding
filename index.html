@@ -213,6 +213,21 @@
     font-size:15px;line-height:23px;white-space:pre-line;pointer-events:none;
   }
   .vcap:empty{display:none}
+  /* 스토리 글씨 공지 (흰 바탕에 글씨만) */
+  .vstage .note{
+    position:absolute;inset:0;background:#fff;color:var(--ink);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+    padding:calc(76px + env(safe-area-inset-top)) 32px calc(56px + env(safe-area-inset-bottom));
+    overflow-y:auto;text-align:center;font-size:17px;line-height:1.65;font-weight:500;
+    word-break:keep-all;white-space:pre-line;
+  }
+  .vstage .note p{margin:0;text-wrap:balance}
+  .viewer.light{background:#fff}
+  .viewer.light .vbars .vbar{background:rgba(0,0,0,.12)}
+  .viewer.light .vbars .vbar b{background:var(--ink)}
+  .viewer.light .vtop{color:var(--ink)}
+  .viewer.light .vtop .t,.viewer.light .vtop .s{text-shadow:none}
+  .viewer.light .vtop button{color:var(--ink);filter:none}
 
   .toast{
     position:fixed;left:50%;bottom:72px;transform:translateX(-50%) translateY(8px);
@@ -322,10 +337,15 @@ const CONFIG = {
   /* ── 2. 스토리 (위쪽 동그라미) ─────────────────── */
   // 동그라미 사진: 각 스토리 첫 사진과 같은 폴더에 이름 끝에 _s를 붙인 작은 사진을 올리면 자동으로 그걸 씁니다
   //   예) story3/story3_1.jpg 의 작은 사진 → story3/story3_1_s.jpg   (작은 사진이 없으면 원본을 씁니다)
+  // 글씨 공지: type:'text' 는 흰 바탕에 글씨만 나옵니다. lines 안의 한 줄이 한 문단입니다
+  // duration: 이 스토리를 보여 주는 시간(초). 적지 않으면 5초
   stories:[
-    { key:'notice', label:'🙏안내사항🙏', items:[
-      {type:'image', src:'', caption:'청첩장 또는 모바일 청첩장을\n지참하셔야 입장하실 수 있습니다.'},
-      {type:'image', src:'', caption:'화환은 정중히 사양합니다.'}
+    { key:'notice', label:'🙏안내사항🙏', duration:30, items:[
+      {type:'text', lines:[
+        '화환은 정중히 사양합니다.',
+        '셔틀버스는 한강진역 1번 출구 앞에서 탑승이 가능합니다.',
+        '청첩장과 모바일 청첩장을 지참하셔야 입장이 가능합니다.'
+      ]}
     ]},
     { key:'first', label:'💍', items:[
       {type:'image', src:'pic/01.jpg', caption:'test,\n중입니다.'},
@@ -746,7 +766,8 @@ window.addEventListener('scroll',()=>{ if(!spyQueued){ spyQueued=true; requestAn
 spy();
 
 /* ══════════════ 스토리 전체화면 ══════════════ */
-const IMG_MS=5000;
+const IMG_MS=5000;   // 기본 5초. 스토리에 duration(초)을 적으면 그 시간
+const itemMs=()=>{ const d=Number(CONFIG.stories[sIdx]?.duration); return d>0 ? d*1000 : IMG_MS; };
 const viewer=$('#viewer'), stage=$('#vstage'), barsEl=$('#vbars');
 let sIdx=0,iIdx=0,raf=null,elapsed=0,startTs=0,paused=false,videoEl=null,muted=true,loading=false,loadTok=0;
 $('#vAv').innerHTML=avatarHTML();
@@ -768,9 +789,13 @@ function renderItem(){
   $('#vSub').textContent=story.items.length>1 ? `${iIdx+1}/${story.items.length}` : '';
   $('#vCap').textContent=item.caption||'';
   renderBars(story.items.length);
+  viewer.classList.toggle('light', item.type==='text');   // 글씨 공지일 때만 밝은 화면
 
   let node;
-  if(!item.src){
+  if(item.type==='text'){
+    node=document.createElement('div'); node.className='m note';
+    (item.lines||[]).forEach(t=>{ const p=document.createElement('p'); p.textContent=t; node.appendChild(p); });
+  } else if(!item.src){
     const wrap=document.createElement('div');
     wrap.innerHTML=placeholderHTML(item.type,null);
     node=wrap.firstElementChild; node.classList.add('m');
@@ -815,9 +840,9 @@ function loop(ts){
     if(d&&isFinite(d)) setBar(videoEl.currentTime/d);
   } else {
     if(!startTs) startTs=ts;
-    const e=elapsed+(ts-startTs);
-    setBar(e/IMG_MS);
-    if(e>=IMG_MS){ next(); return; }
+    const e=elapsed+(ts-startTs), ms=itemMs();
+    setBar(e/ms);
+    if(e>=ms){ next(); return; }
   }
   raf=requestAnimationFrame(loop);
 }
