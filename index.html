@@ -14,10 +14,12 @@
 <meta property="og:image:height" content="630">
 <meta property="og:type" content="website">
 
+<!-- 글꼴: 사진이 먼저 뜨도록 화면을 막지 않게 불러옵니다. Pretendard는 화면에 쓰인 글자만 받는 버전입니다 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,300&family=Gowun+Batang&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,300&family=Gowun+Batang&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'">
 
 <style>
   :root{
@@ -104,7 +106,8 @@
   .carousel{position:relative;background:var(--ph)}
   .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .track::-webkit-scrollbar{display:none}
-  .slide{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:4/5;overflow:hidden}
+  .slide{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:4/5;overflow:hidden;background:var(--ph)}
+  .slide img:not([src]){visibility:hidden}
   .slide img,.slide video{width:100%;height:100%;object-fit:cover;display:block}
   .ph{
     width:100%;height:100%;background:var(--ph);color:var(--sub);
@@ -143,6 +146,7 @@
   .loc{border-top:1px solid var(--hair);scroll-margin-top:calc(var(--top) + env(safe-area-inset-top))}
   .loc h2{margin:0;padding:20px 16px 12px;font-size:16px;line-height:20px;font-weight:700}
   .mapwrap{margin:0 16px;border-radius:12px;overflow:hidden;background:var(--ph);border:1px solid var(--hair)}
+  .mapwrap:empty{height:250px}
   .mapwrap iframe{width:100%;height:250px;border:0;display:block}
   .mapwrap #nmap,.mapwrap #kmap{width:100%;height:250px}
   .mapwrap img{width:100%;display:block}
@@ -429,6 +433,12 @@ document.addEventListener('error',e=>{
   if(img.getAttribute('src')!==img.dataset.full){ img.src=img.dataset.full; return; }        // 작은 사진이 없음 → 원본
   if(img.dataset.alt) img.replaceWith(document.createTextNode(img.dataset.alt)); else img.remove();  // 원본도 없음 → 글자
 },true);
+const preloaded=new Map();
+function preloadFirst(s){
+  const f=(s.items||[])[0];
+  if(!f||f.type!=='image'||!f.src||preloaded.has(f.src)) return;
+  const im=new Image(); im.decoding='async'; im.src=f.src; preloaded.set(f.src,im);
+}
 function firstChar(t){
   t=String(t||'');
   try{ for(const g of new Intl.Segmenter('ko',{granularity:'grapheme'}).segment(t)) return g.segment; return ''; }
@@ -437,6 +447,7 @@ function firstChar(t){
 function mediaHTML(item,i,first){
   if(!item.src) return placeholderHTML(item.type,i);
   if(item.type==='video') return `<video src="${item.src}"${item.poster?` poster="${item.poster}"`:''} muted playsinline loop preload="none"></video>`;
+  if(i>0) return `<img data-src="${item.src}" alt="" decoding="async">`;   // 옆으로 넘겨 보는 사진은 첫 화면이 뜬 뒤에 받음
   return `<img src="${item.src}" alt="" decoding="async" ${first?'fetchpriority="high"':'loading="lazy"'}>`;
 }
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1600);}
@@ -478,7 +489,15 @@ CONFIG.stories.forEach((s,i)=>{
   btn.type='button';btn.className='story';
   btn.innerHTML=`<div class="ring"><div class="gap"><div class="thumb">${thumb}</div></div></div><span class="slabel">${s.label}</span>`;
   btn.addEventListener('click',()=>openStory(i,0));
+  btn.addEventListener('pointerdown',()=>preloadFirst(s),{passive:true});   // 누르는 순간 첫 사진을 받기 시작
   storiesEl.appendChild(btn);
+});
+
+/* 첫 화면이 다 뜬 뒤, 한가할 때 각 스토리의 첫 사진을 미리 받아 둡니다 (데이터 절약 모드면 건너뜀) */
+window.addEventListener('load',()=>{
+  if(navigator.connection&&navigator.connection.saveData) return;
+  const go=()=>CONFIG.stories.forEach(preloadFirst);
+  if('requestIdleCallback' in window) requestIdleCallback(go,{timeout:3000}); else setTimeout(go,1200);
 });
 
 /* 스토리 이름이 길면 글자를 조금 줄여서 잘리지 않게 */
@@ -491,6 +510,7 @@ function fitLabels(){
 }
 fitLabels();
 document.fonts?.ready.then(fitLabels);
+if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',fitLabels);
 
 /* 게시글 */
 const feed=$('#feed');
@@ -529,6 +549,9 @@ CONFIG.posts.forEach((p,pi)=>{
   /* 좌우로 넘기기 */
   const track=el.querySelector('.track'), dots=el.querySelectorAll('.dots i'), cur=el.querySelector('.cur');
   if(many){
+    const wakeAll=()=>wakeImgs('img[data-src]',el);   // 넘기기 시작하면 이 게시글 사진을 모두 받기 시작
+    track.addEventListener('pointerdown',wakeAll,{passive:true,once:true});
+    track.addEventListener('scroll',wakeAll,{passive:true,once:true});
     track.addEventListener('scroll',()=>{
       const i=Math.round(track.scrollLeft/track.clientWidth);
       dots.forEach((d,k)=>d.classList.toggle('on',k===i));
@@ -570,8 +593,16 @@ const videoWatch=new IntersectionObserver(es=>{
 },{threshold:[0,0.5]});
 document.querySelectorAll('.slide video').forEach(v=>videoWatch.observe(v));
 
+/* 첫 화면이 다 뜨면 각 게시글의 두 번째 사진을 미리 받아 둠 (첫 번째로 넘길 때 바로 보이게) */
+function wakeImgs(sel,root){
+  (root||document).querySelectorAll(sel).forEach(im=>{ im.src=im.dataset.src; im.removeAttribute('data-src'); });
+}
+const wakeSecond=()=>wakeImgs('.slide:nth-child(2) img[data-src]');
+window.addEventListener('load',wakeSecond);
+setTimeout(wakeSecond,8000);   // 글꼴 등이 늦어져 다 뜬 신호가 안 와도 8초 뒤에는 시작
+
 /* 오시는 길: 약도 이미지 > 카카오 지도(키가 있을 때) > 네이버 지도(키가 있을 때) > 구글 지도 순서로 표시 */
-(function(){
+function initMap(){
   const box=$('#mapwrap');
   const googleMap=()=>{
     box.innerHTML=`<iframe src="https://www.google.com/maps?q=${CONFIG.mapLat},${CONFIG.mapLng}&hl=ko&z=16&output=embed" loading="lazy" title="지도"></iframe>`;
@@ -630,6 +661,16 @@ document.querySelectorAll('.slide video').forEach(v=>videoWatch.observe(v));
     }catch(e){ fail(); }
   };
   document.head.appendChild(sc);
+}
+/* 지도는 첫 화면이 다 뜬 뒤에, 또는 화면에 가까워지면 불러옵니다 (첫 화면 사진을 먼저) */
+(function(){
+  let started=false, io=null;
+  const start=()=>{ if(started) return; started=true; if(io) io.disconnect(); initMap(); };
+  if('IntersectionObserver' in window){
+    io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)) start(); },{rootMargin:'300px 0px'});
+    io.observe($('#mapwrap'));
+  }
+  window.addEventListener('load',()=>setTimeout(start,1500));
 })();
 $('#venueBox').innerHTML = `<b>${CONFIG.venue}</b><span>${CONFIG.address}</span>`;
 $('#mapLinks').innerHTML = (CONFIG.mapLinks||[]).map(b=>
@@ -762,9 +803,10 @@ function renderItem(){
   if(videoEl) videoEl.play().catch(()=>{});
   if(!loading) startTimer();
 
-  /* 다음 사진을 미리 받아 두기 */
-  const nx=story.items[iIdx+1] || CONFIG.stories[sIdx+1]?.items[0];
-  if(nx && nx.src && nx.type==='image'){ const im=new Image(); im.src=nx.src; }
+  /* 다음 사진 두 장을 미리 받아 두기 (빠르게 넘겨도 바로 뜨게) */
+  [...story.items.slice(iIdx+1), ...(CONFIG.stories[sIdx+1]?.items||[])].slice(0,2).forEach(nx=>{
+    if(nx && nx.src && nx.type==='image'){ const im=new Image(); im.decoding='async'; im.src=nx.src; }
+  });
 }
 function loop(ts){
   if(paused) return;
